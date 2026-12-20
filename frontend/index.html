@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- The Atlas agent workspace: chat feed, composer and workflow map. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Atlas run room for a checkpointed LangGraph agent.">
+  <title>Atlas · Agent workspace</title>
+  <script>
+    let initialTheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    try { initialTheme = localStorage.getItem("atlas.theme") || initialTheme; } catch {}
+    document.documentElement.dataset.theme = initialTheme;
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/chat.js" defer></script>
+  <script src="/workflow.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <svg class="logo" viewBox="0 0 108 82" aria-hidden="true">
+          <g fill="currentColor">
+            <path d="M14 14q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M94 40q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
+            <ellipse cx="40" cy="72" rx="10" ry="5"/>
+            <ellipse cx="69" cy="72" rx="10" ry="5"/>
+          </g>
+          <path d="M55 24Q52 9 66 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="69" cy="9" rx="6" ry="5" fill="#91d7b3" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M20 52Q23 18 54 18T88 52Q90 72 54 72T20 52" fill="#fffdfa" stroke="#212121" stroke-width="3.5"/>
+          <g fill="#212121">
+            <rect x="37" y="38" width="6" height="12" rx="3"/><rect x="65" y="38" width="6" height="12" rx="3"/>
+          </g>
+          <path d="M49 49q5 7 10 0" stroke="#212121" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+          <g fill="#ffb8ad"><ellipse cx="34" cy="53" rx="5" ry="3"/><ellipse cx="74" cy="53" rx="5" ry="3"/></g>
+        </svg><strong>Atlas</strong><span class="crumb">Agent workspace</span>
+  <span id="health-label">Connecting</span>
+  <button id="theme" type="button" aria-label="Switch theme">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">
+      <path class="moon" d="M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/>
+      <path class="sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    </svg>
+  </button>
+  <button id="new-thread">＋ New chat</button>
+</header>
+<nav><button id="chat-tab" aria-pressed="true">Chat</button><button id="map-tab" aria-pressed="false">Workflow</button></nav>
+<main>
+  <section class="canvas" aria-label="Agent workflow">
+    <header><h2>Workflow</h2><button id="reset-map" title="Restore block positions"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>Reset layout</button><button id="toggle" aria-expanded="false" aria-controls="events">Run trace <span id="trace-count">0</span></button></header>
+    <div class="map">
+      <svg viewBox="0 0 460 460" role="group" aria-label="Ingest, classify, then direct reply or pause for human approval before responding">
+        <g stroke="#b5b4ce" fill="none" stroke-width="2">
+          <path id="start" d="M230 78V120"/>
+          <path id="to-direct" d="M230 188 C230 224 120 224 120 260"/>
+          <path id="gate" d="M230 188 C230 224 350 224 350 260"/>
+          <path id="from-direct" d="M120 328 C120 364 230 364 230 382"/>
+          <path id="finish" d="M350 328 C350 364 230 364 230 382"/>
+        </g>
+        <text x="350" y="246">Needs review</text>
+        <g id="ingest" class="node" transform="translate(125 10)">
+          <rect class="box" width="210" height="68" rx="13"/>
+          <rect width="36" height="36" x="14" y="16" rx="10" fill="#e1efff"/>
+          <g transform="translate(22 24)" color="#3073d8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4Z M8 9h8 M8 12h5"/></svg></g>
+          <text x="62" y="30">Receive message</text><text class="sub" x="62" y="49">ingest</text>
+          <circle cx="105" cy="68" r="4"/>
+        </g>
+<g id="classify" class="node" transform="translate(125 120)">
+          <rect class="box" width="210" height="68" rx="13"/>
+          <rect width="36" height="36" x="14" y="16" rx="10" fill="#ede7ff"/>
+          <g transform="translate(22 24)" color="#6a43e8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-6q0-4 6-4t6-6m-3 3 3-3 3 3M6 14V4L3 7M6 4l3 3"/></svg></g>
+          <text x="62" y="30">Choose route</text><text class="sub" x="62" y="49">classify</text>
+          <circle cx="105" cy="0" r="4"/><circle cx="105" cy="68" r="4"/>
+        </g>
+<g id="direct" class="node" transform="translate(15 260)">
+          <rect class="box" width="210" height="68" rx="13"/>
+          <rect width="36" height="36" x="14" y="16" rx="10" fill="#e1efff"/>
+          <g transform="translate(22 24)" color="#3073d8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v4"/></svg></g>
+          <text x="62" y="30">Direct reply</text><text class="sub" x="62" y="49">direct</text>
+          <circle cx="105" cy="0" r="4"/><circle cx="105" cy="68" r="4"/>
+        </g>
+<g id="approval" class="node" transform="translate(245 260)">
+          <rect class="box" width="210" height="68" rx="13"/>
+          <rect width="36" height="36" x="14" y="16" rx="10" fill="#fff0d2"/>
+          <g transform="translate(22 24)" color="#ae6308"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z M8 12l3 3 5-6"/></svg></g>
+          <text x="62" y="30">Human approval</text><text class="sub" x="62" y="49">approval</text>
+          <circle cx="105" cy="0" r="4"/><circle cx="105" cy="68" r="4"/>
+        </g>
+<g id="respond" class="node" transform="translate(125 382)">
+          <rect class="box" width="210" height="68" rx="13"/>
+          <rect width="36" height="36" x="14" y="16" rx="10" fill="#d6f6ed"/>
+          <g transform="translate(22 24)" color="#128569"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 21 3l-8 18-3-7Z M10 14 21 3"/></svg></g>
+          <text x="62" y="30">Generate reply</text><text class="sub" x="62" y="49">respond</text>
+          <circle cx="105" cy="0" r="4"/>
+        </g>
+      </svg>
+    </div>
+    <div id="events" hidden>
+      <div class="events-head"><div><h3>Execution history</h3><p class="events-sub">Live transitions from the checkpointed graph</p></div><span class="events-badge">SQLite checkpoint</span></div>
+      <ol id="trace"></ol>
+      <div class="checkpoint-box"><span>Checkpoint thread</span><code id="checkpoint-thread"></code></div>
+    </div>
+    <footer>Intent <strong id="intent"></strong><span>Thread <code id="thread-id"></code></span></footer>
+  </section>
+  <section class="chat" aria-label="Conversation">
+    <header><h1>Conversation</h1><span id="state-pill"></span></header>
+    <div id="feed" role="log" aria-live="polite">
+      <div id="empty-state">
+        <svg class="logo" viewBox="0 0 108 82" aria-hidden="true">
+          <g fill="currentColor">
+            <path d="M14 14q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M94 40q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7"/>
+            <ellipse cx="40" cy="72" rx="10" ry="5"/>
+            <ellipse cx="69" cy="72" rx="10" ry="5"/>
+          </g>
+          <path d="M55 24Q52 9 66 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="69" cy="9" rx="6" ry="5" fill="#91d7b3" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M20 52Q23 18 54 18T88 52Q90 72 54 72T20 52" fill="#fffdfa" stroke="#212121" stroke-width="3.5"/>
+          <g fill="#212121">
+            <rect x="37" y="38" width="6" height="12" rx="3"/><rect x="65" y="38" width="6" height="12" rx="3"/>
+          </g>
+          <path d="M49 49q5 7 10 0" stroke="#212121" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+          <g fill="#ffb8ad"><ellipse cx="34" cy="53" rx="5" ry="3"/><ellipse cx="74" cy="53" rx="5" ry="3"/></g>
+        </svg>
+        <h2>Hi, I’m Atlas!</h2>
+        <p>What would you like to work on?</p>
+        <button class="suggestion" data-prompt="Explain why persistent checkpoints matter in LangGraph."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4Z M8 9h8 M8 12h5"/></svg>Explain persistent checkpoints<span>↗</span></button>
+<button class="suggestion" data-prompt="Create a three-step plan for a document summarization service."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Create a three-step plan<span>↗</span></button>
+<button class="suggestion" data-prompt="Deploy the current project to production."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z M8 12l3 3 5-6"/></svg>Test the approval gate<span>↗</span></button>
+      </div>
+    </div>
+    <div id="approval-card" class="approval-card" hidden>
+          <div class="approval-title"><span>Human review</span><strong id="approval-title">Approval required</strong><small id="approval-message">The graph is paused.</small></div>
+          <div class="approval-request"><span>requested action</span><strong id="approval-request"></strong></div>
+          <div class="approval-actions"><button id="deny" class="deny" type="button">Deny</button><button id="approve" class="approve" type="button">Approve and resume</button></div>
+        </div>
+        
+    <p id="status" role="status"></p>
+    <form id="composer">
+      <textarea id="message" aria-label="Message Atlas" maxlength="4000" placeholder="Message Atlas..." rows="1" required></textarea>
+      <div><span id="character-count">0 / 4000</span><button id="send" aria-label="Send message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>
